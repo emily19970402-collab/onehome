@@ -81,3 +81,6 @@ h3 { font-size: 1.1rem; }
 
 .footer { border-top: 1px solid var(--border); padding: 24px 0; font-size: .9rem; }
 .footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* ───── 中介登录 / 核实（t027） ───── */
+.linkbtn { background: none; border: 0; padding: 0; color: var(--brand); text-decoration: underline; cursor: pointer; font: inherit; justify-self: start; }
