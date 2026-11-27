@@ -6,6 +6,7 @@ import { locales, type Locale } from "@/lib/i18n";
 import type { EditorDict } from "@/lib/listing-editor-i18n";
 import { LISTING_PROPERTY_TYPES, LISTING_STATES, MAX_PHOTOS } from "@/lib/listing-validation";
 import { authedFetch, getBrowserClient } from "@/lib/supabase-browser";
+import { compressPhoto, isAcceptedPhoto } from "@/lib/compress-photo";
 
 type Labels = { types: Record<string, string>; states: Record<string, string>; tenure: Record<string, string>; furnishing: Record<string, string> };
 type Agent = { id: string; status: string; reg_no: string; agency_e_no: string | null };
@@ -13,7 +14,6 @@ type Agent = { id: string; status: string; reg_no: string; agency_e_no: string |
 type Photo = { key: string; path?: string; file?: File; preview: string };
 
 const PHOTO_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/webp": "webp" };
-const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 
 const EMPTY: Record<string, string> = {
   purpose: "sale", market: "subsale", property_type: "condo", source_locale: "zh",
@@ -78,8 +78,8 @@ export function ListingEditor({ locale, t, labels }: { locale: Locale; t: Editor
   function addFiles(list: FileList | null) {
     if (!list) return;
     const files = [...list];
-    if (files.some((f) => !PHOTO_TYPES[f.type] || f.size > PHOTO_MAX_BYTES)) setMsg({ ok: false, text: t.errors.bad_photo });
-    const ok = files.filter((f) => PHOTO_TYPES[f.type] && f.size <= PHOTO_MAX_BYTES).slice(0, MAX_PHOTOS - photos.length);
+    if (files.some((f) => !isAcceptedPhoto(f))) setMsg({ ok: false, text: t.errors.bad_photo });
+    const ok = files.filter(isAcceptedPhoto).slice(0, MAX_PHOTOS - photos.length);
     setPhotos([...photos, ...ok.map((f) => ({ key: `${f.name}-${f.size}-${Math.random()}`, file: f, preview: URL.createObjectURL(f) }))]);
   }
   const removePhoto = (i: number) => setPhotos(photos.filter((_, j) => j !== i));
@@ -114,8 +114,11 @@ export function ListingEditor({ locale, t, labels }: { locale: Locale; t: Editor
     for (const p of photos) {
       if (p.path) { uploaded.push(p); continue; }
       if (!sb || !p.file) { setMsg({ ok: false, text: t.errors.upload_failed }); return null; }
-      const path = `${agent.id}/${listingId}/${crypto.randomUUID().replace(/-/g, "")}.${PHOTO_TYPES[p.file.type]}`;
-      const up = await sb.storage.from("listing-photos").upload(path, p.file, { contentType: p.file.type, upsert: false });
+      // 压缩成 JPEG（长边 ≤1920px，去掉 EXIF / GPS），再用中介本人身份上传
+      const out = await compressPhoto(p.file).catch(() => null);
+      if (!out) { setMsg({ ok: false, text: t.errors.bad_photo }); return null; }
+      const path = `${agent.id}/${listingId}/${crypto.randomUUID().replace(/-/g, "")}.${PHOTO_TYPES[out.type]}`;
+      const up = await sb.storage.from("listing-photos").upload(path, out, { contentType: out.type, upsert: false });
       if (up.error) { setMsg({ ok: false, text: t.errors.upload_failed }); return null; }
       uploaded.push({ ...p, path });
     }
@@ -228,7 +231,7 @@ export function ListingEditor({ locale, t, labels }: { locale: Locale; t: Editor
         </div>
         {photos.length < MAX_PHOTOS && (
           <label className="field"><span>{t.addPhotos}</span>
-            <input type="file" accept="image/jpeg,image/webp" multiple onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
           </label>
         )}
       </section>
