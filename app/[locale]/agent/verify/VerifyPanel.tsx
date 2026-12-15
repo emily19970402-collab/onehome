@@ -14,7 +14,7 @@ type Me = {
 
 export function VerifyPanel({ locale, t }: { locale: Locale; t: AgentDict["verify"] }) {
   const [me, setMe] = useState<Me | null>(null);
-  const [state, setState] = useState<"loading" | "login" | "ready">("loading");
+  const [state, setState] = useState<"loading" | "login" | "notAgent" | "ready">("loading");
   const [kind, setKind] = useState<DocKind>("ren_card");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -22,7 +22,9 @@ export function VerifyPanel({ locale, t }: { locale: Locale; t: AgentDict["verif
 
   const load = useCallback(async () => {
     const res = await authedFetch("/api/agent/me");
-    if (res.status === 401 || res.status === 403) return setState("login");
+    if (res.status === 401) return setState("login");
+    // 已登录，但这个账户没有中介资料（例如管理员账户）
+    if (res.status === 403) return setState("notAgent");
     const json = await res.json().catch(() => null);
     if (json?.ok) {
       setMe(json as Me);
@@ -60,6 +62,15 @@ export function VerifyPanel({ locale, t }: { locale: Locale; t: AgentDict["verif
   }
 
   if (state === "loading") return <p className="muted">{t.loading}</p>;
+  if (state === "notAgent") {
+    return (
+      <div className="card" style={{ display: "grid", gap: 8 }}>
+        <p>{t.notAgent}</p>
+        <p><Link href={`/${locale}/agent/register`}>{t.registerLink}</Link> · <Link href={`/${locale}/admin/agents`}>{t.adminLink}</Link></p>
+        <button type="button" className="linkbtn" onClick={onLogout}>{t.logout}</button>
+      </div>
+    );
+  }
   if (state === "login" || !me) {
     return <p>{t.needLogin} <Link href={`/${locale}/agent/login`}>→</Link></p>;
   }

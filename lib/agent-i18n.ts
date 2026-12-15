@@ -12,6 +12,14 @@ export type AgentDict = {
     status: Record<string, string>; statusHint: Record<string, string>;
     uploadTitle: string; uploadHint: string; kindLabel: string; kind: Record<string, string>; choose: string; upload: string; uploading: string;
     uploaded: string; docs: string; none: string; errors: Record<string, string>;
+    /** 已登录但不是中介账户（例如管理员） */
+    notAgent: string; registerLink: string; adminLink: string;
+  };
+  /** 点重设密码邮件里的链接后，设新密码的页面 */
+  reset: {
+    title: string; intro: string; password: string; confirm: string; hint: string; submit: string; submitting: string;
+    done: string; toLogin: string; checking: string; invalidLink: string; requestAgain: string;
+    errors: Record<string, string>;
   };
 };
 
@@ -33,6 +41,13 @@ const zh: AgentDict = {
     kind: { ren_card: "REN / REA / PEA 卡", agency_letter: "公司证明信", other: "其他" },
     choose: "选择文件", upload: "上传", uploading: "上传中…", uploaded: "已上传，我们会尽快核实。", docs: "已上传的证件", none: "还没有上传证件。",
     errors: { too_big: "文件超过 5 MB。", bad_type: "只接受 JPG、PNG、WebP 或 PDF。", no_file: "请先选择文件。", generic: "上传失败，请稍后再试。" },
+    notAgent: "你已登录，但这个账户还没有中介资料。", registerLink: "注册成为中介", adminLink: "管理员核实页",
+  },
+  reset: {
+    title: "设新密码", intro: "请输入新的登录密码。", password: "新密码", confirm: "再输入一次", hint: "至少 8 个字符",
+    submit: "保存新密码", submitting: "保存中…", done: "密码已更新。", toLogin: "前往登录", checking: "正在核对链接…",
+    invalidLink: "这个链接已失效或已用过。请回到登录页，输入电邮后点“忘记密码”，重新寄一封。", requestAgain: "回到登录页",
+    errors: { too_short: "密码至少 8 个字符。", mismatch: "两次输入的密码不一样。", same_password: "新密码不能和旧密码相同。", not_configured: "系统还在设置中，请稍后再试。", generic: "出了点问题，请稍后再试。" },
   },
 };
 
@@ -54,6 +69,13 @@ const en: AgentDict = {
     kind: { ren_card: "REN / REA / PEA card", agency_letter: "Letter from firm", other: "Other" },
     choose: "Choose file", upload: "Upload", uploading: "Uploading…", uploaded: "Uploaded. We'll verify you soon.", docs: "Uploaded documents", none: "No documents yet.",
     errors: { too_big: "File is over 5 MB.", bad_type: "Only JPG, PNG, WebP or PDF.", no_file: "Please choose a file.", generic: "Upload failed. Please try again." },
+    notAgent: "You're logged in, but this account has no agent profile yet.", registerLink: "Sign up as an agent", adminLink: "Admin verification page",
+  },
+  reset: {
+    title: "Set a new password", intro: "Enter your new login password.", password: "New password", confirm: "Enter it again", hint: "At least 8 characters",
+    submit: "Save new password", submitting: "Saving…", done: "Your password has been updated.", toLogin: "Go to login", checking: "Checking your link…",
+    invalidLink: "This link has expired or was already used. Go back to login, enter your email and click \"Forgot password\" to get a new one.", requestAgain: "Back to login",
+    errors: { too_short: "Password must be at least 8 characters.", mismatch: "The two passwords don't match.", same_password: "Your new password must be different from the old one.", not_configured: "The system is still being set up. Please try later.", generic: "Something went wrong. Please try again." },
   },
 };
 
@@ -75,6 +97,13 @@ const ms: AgentDict = {
     kind: { ren_card: "Kad REN / REA / PEA", agency_letter: "Surat firma", other: "Lain-lain" },
     choose: "Pilih fail", upload: "Muat naik", uploading: "Memuat naik…", uploaded: "Berjaya dimuat naik. Kami akan sahkan segera.", docs: "Dokumen dimuat naik", none: "Belum ada dokumen.",
     errors: { too_big: "Fail melebihi 5 MB.", bad_type: "Hanya JPG, PNG, WebP atau PDF.", no_file: "Sila pilih fail.", generic: "Muat naik gagal. Sila cuba lagi." },
+    notAgent: "Anda telah log masuk, tetapi akaun ini belum ada profil ejen.", registerLink: "Daftar sebagai ejen", adminLink: "Halaman pengesahan admin",
+  },
+  reset: {
+    title: "Tetapkan kata laluan baharu", intro: "Masukkan kata laluan log masuk yang baharu.", password: "Kata laluan baharu", confirm: "Masukkan sekali lagi", hint: "Sekurang-kurangnya 8 aksara",
+    submit: "Simpan kata laluan", submitting: "Menyimpan…", done: "Kata laluan anda telah dikemas kini.", toLogin: "Pergi ke log masuk", checking: "Menyemak pautan anda…",
+    invalidLink: "Pautan ini telah tamat tempoh atau sudah digunakan. Kembali ke log masuk, isi e-mel dan klik \"Lupa kata laluan\" untuk pautan baharu.", requestAgain: "Kembali ke log masuk",
+    errors: { too_short: "Kata laluan mesti sekurang-kurangnya 8 aksara.", mismatch: "Kedua-dua kata laluan tidak sama.", same_password: "Kata laluan baharu mesti berbeza daripada yang lama.", not_configured: "Sistem masih disediakan. Sila cuba kemudian.", generic: "Ada masalah. Sila cuba lagi." },
   },
 };
 

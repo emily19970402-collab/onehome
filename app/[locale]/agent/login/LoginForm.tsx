@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Locale } from "@/lib/i18n";
 import type { AgentDict } from "@/lib/agent-i18n";
-import { getBrowserClient } from "@/lib/supabase-browser";
+import { authedFetch, getBrowserClient } from "@/lib/supabase-browser";
 
 export function LoginForm({ locale, t }: { locale: Locale; t: AgentDict["login"] }) {
   const router = useRouter();
@@ -21,13 +21,18 @@ export function LoginForm({ locale, t }: { locale: Locale; t: AgentDict["login"]
     setError(null);
     const password = String(new FormData(e.currentTarget).get("password") ?? "");
     const { error: err } = await sb.auth.signInWithPassword({ email: email.trim(), password });
-    setBusy(false);
     if (err) {
+      setBusy(false);
+      // 网站的 Supabase 公开密钥有问题时也会回 "Invalid API key"，不能当成密码错误（12-15 事故）
+      if (/api key/i.test(err.message)) return setError(t.errors.not_configured);
       if (/confirm/i.test(err.message)) return setError(t.errors.unconfirmed);
       if (/invalid/i.test(err.message)) return setError(t.errors.invalid);
       return setError(t.errors.generic);
     }
-    router.push(`/${locale}/agent/verify`);
+    // 没有中介资料的账户（例如管理员）直接去核实管理页；中介去自己的核实页
+    const me = await authedFetch("/api/agent/me").catch(() => null);
+    setBusy(false);
+    router.push(me?.status === 403 ? `/${locale}/admin/agents` : `/${locale}/agent/verify`);
   }
 
   async function onForgot() {
@@ -36,9 +41,9 @@ export function LoginForm({ locale, t }: { locale: Locale; t: AgentDict["login"]
     if (!email.trim()) return setError(t.errors.email_required);
     setError(null);
     const { error: err } = await sb.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/${locale}/agent/login`,
+      redirectTo: `${window.location.origin}/${locale}/agent/reset-password`,
     });
-    if (err) return setError(t.errors.generic);
+    if (err) return setError(/api key/i.test(err.message) ? t.errors.not_configured : t.errors.generic);
     setInfo(t.resetSent);
   }
 
